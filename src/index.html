@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣即時水情 API 整合 SDK</title>
+<style>
+:root{--bg:#0b1622;--card:#122336;--card2:#0f1e30;--line:#1f3a54;--text:#e6f0f8;--muted:#93a9bd;--accent:#38b6d3;--ok:#3ecf8e;--warn:#f5b544;--bad:#f26d6d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{padding:20px 24px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+h1{margin:0;font-size:24px}
+.sub{color:var(--muted);margin-top:6px;max-width:860px;line-height:1.55;font-size:14px}
+.langbtn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px}
+.langbtn:hover{border-color:var(--accent)}
+main{padding:12px 24px 40px;max-width:1240px;margin:0 auto}
+h2{font-size:17px;margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card .name{font-weight:700;font-size:15px}
+.card .meta{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:6px;word-break:break-all}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;border:1px solid var(--line)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.key{color:var(--warn);border-color:var(--warn)}
+.badge.err{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.tab{background:var(--card2);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
+.tab.active{background:var(--accent);color:#06222b;border-color:var(--accent);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center}
+.controls label{color:var(--muted);font-size:13px}
+select,input[type=text],input[type=password],input[type=number]{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+button.action{background:var(--accent);color:#06222b;border:none;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.summary{color:var(--muted);font-size:13px;margin:8px 0}
+.tablewrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--card2);position:sticky;top:0;color:var(--muted);font-weight:600}
+.bar{height:10px;background:var(--card2);border-radius:5px;min-width:120px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#1d7fa8,var(--accent))}
+.bar.low>i{background:linear-gradient(90deg,#b45309,var(--warn))}
+a{color:var(--accent)}
+pre{background:#081220;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font-size:13px;line-height:1.55}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.note{color:var(--muted);font-size:13px;line-height:1.65}
+.fresh{color:var(--ok)} .stale{color:var(--warn)}
+footer{padding:0 24px 30px;color:var(--muted);font-size:13px;max-width:1240px;margin:0 auto;line-height:1.7}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>台灣即時水情 API 整合 SDK</h1>
+    <div class="sub">統一整合免金鑰公開水情資料：水利署 IoW 河川水位、地下水位與閘門、NCDR 即時防災警戒、水利署開放資料水庫水情；中央氣象署 CWA 資料以使用者自填金鑰查詢，金鑰不落地、不寫入紀錄。</div>
+  </div>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+<main>
+  <h2>資料來源狀態</h2>
+  <div class="cards" id="sourceCards"><div class="card"><span class="note">載入中…</span></div></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="river" type="button">河川水位</button>
+    <button class="tab" data-tab="groundwater" type="button">地下水位</button>
+    <button class="tab" data-tab="reservoir" type="button">水庫水情</button>
+    <button class="tab" data-tab="alerts" type="button">防災警戒</button>
+    <button class="tab" data-tab="cwa" type="button">CWA 自填金鑰</button>
+    <button class="tab" data-tab="sdk" type="button">SDK 用法</button>
+  </div>
+
+  <section class="panel" id="panel-river">
+    <div class="controls">
+      <label>縣市</label>
+      <select id="riverCounty"></select>
+      <label>關鍵字</label>
+      <input type="text" id="riverQ" placeholder="站名、鄉鎮或流域">
+      <button class="action" id="riverLoad" type="button">查詢</button>
+    </div>
+    <div class="summary" id="riverSummary"></div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>測站</th><th>縣市</th><th>鄉鎮</th><th>流域</th><th>最新測值</th><th>測值時間</th><th>新鮮度</th>
+    </tr></thead><tbody id="riverBody"></tbody></table></div>
+  </section>
+
+  <section class="panel hidden" id="panel-groundwater">
+    <div class="controls">
+      <label>縣市</label>
+      <select id="gwCounty"></select>
+      <label>關鍵字</label>
+      <input type="text" id="gwQ" placeholder="站名或鄉鎮">
+      <button class="action" id="gwLoad" type="button">查詢</button>
+    </div>
+    <div class="summary" id="gwSummary"></div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>測站</th><th>縣市</th><th>鄉鎮</th><th>最新測值</th><th>測值時間</th><th>新鮮度</th>
+    </tr></thead><tbody id="gwBody"></tbody></table></div>
+  </section>
+
+  <section class="panel hidden" id="panel-reservoir">
+    <div class="controls">
+      <label>關鍵字</label>
+      <input type="text" id="resQ" placeholder="水庫名稱或代碼">
+      <button class="action" id="resLoad" type="button">查詢</button>
+    </div>
+    <div class="summary" id="resSummary"></div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>水庫</th><th>蓄水率</th><th></th><th>水位（公尺）</th><th>有效蓄水量（萬立方公尺）</th><th>進流量（cms）</th><th>總出流量（cms）</th><th>觀測時間</th>
+    </tr></thead><tbody id="resBody"></tbody></table></div>
+    <p class="note">蓄水率由有效蓄水量除以總容量計算，依蓄水率低到高排序；部分水庫上游未提供名稱或容量，該欄留空。</p>
+  </section>
+
+  <section class="panel hidden" id="panel-alerts">
+    <div class="controls">
+      <label>類別</label>
+      <select id="alertCat"><option value="">全部類別</option></select>
+      <button class="action" id="alertLoad" type="button">查詢</button>
+    </div>
+    <div class="summary" id="alertSummary"></div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>警戒</th><th>來源機關</th><th>更新時間</th><th>生效</th><th>失效</th><th>原文</th>
+    </tr></thead><tbody id="alertBody"></tbody></table></div>
+  </section>
+
+  <section class="panel hidden" id="panel-cwa">
+    <p class="note">中央氣象署 CWA 開放資料需 API 金鑰（無金鑰實測回 401）。請填入您自己的金鑰：金鑰僅隨本次查詢轉送至 CWA，本服務不儲存、不寫入紀錄，重新整理頁面即消失。金鑰申請：</p>
+    <p><a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">CWA 氣象資料開放平臺</a></p>
+    <div class="controls">
+      <label>CWA API 金鑰</label>
+      <input type="password" id="cwaKey" placeholder="貼上您的 CWA API 金鑰" autocomplete="off" size="36">
+      <label>資料集</label>
+      <select id="cwaDataset">
+        <option value="O-A0002-001">自動雨量站-雨量觀測資料</option>
+        <option value="O-A0001-001">自動氣象站-氣象觀測資料</option>
+        <option value="W-C0033-001">天氣特報</option>
+        <option value="W-C0033-002">天氣特報（細分）</option>
+      </select>
+      <label>筆數</label>
+      <input type="number" id="cwaLimit" value="5" min="1" max="100" style="width:80px">
+      <button class="action" id="cwaLoad" type="button">查詢</button>
+    </div>
+    <div class="summary" id="cwaSummary"></div>
+    <pre class="hidden" id="cwaOut"><code></code></pre>
+  </section>
+
+  <section class="panel hidden" id="panel-sdk">
+    <p class="note">本服務即 SDK 的本地閘道：啟動後以 REST API 取用統一格式資料。完整範例程式碼在 repo 的 examples 目錄。</p>
+    <h2>REST API 端點</h2>
+    <pre><code>GET  /api/sources                          # source status
+GET  /api/river-level?county=&amp;limit=200   # IoW river level stations
+GET  /api/groundwater?county=&amp;limit=200   # IoW groundwater stations
+GET  /api/watergate?county=&amp;limit=200     # IoW water gates
+GET  /api/alerts?category=&amp;limit=100      # NCDR alerts
+GET  /api/reservoir?limit=100              # WRA reservoir status
+POST /api/cwa  {"authorization":"YOUR_CWA_KEY","dataset":"O-A0002-001","limit":5}</code></pre>
+    <h2>Python</h2>
+    <pre><code>import json, urllib.request
+
+BASE = "http://127.0.0.1:8901"
+
+def get(path):
+    with urllib.request.urlopen(BASE + path, timeout=30) as r:
+        return json.load(r)
+
+river = get("/api/river-level?limit=5")
+for s in river["stations"]:
+    print(s["name"], s["county"], s["measurements"], s["latest_timestamp"])
+
+reservoir = get("/api/reservoir")
+for r in reservoir["reservoirs"][:5]:
+    print(r["name"], r["storage_pct"], "%")</code></pre>
+    <h2>JavaScript</h2>
+    <pre><code>const BASE = "http://127.0.0.1:8901";
+
+const alerts = await (await fetch(`${BASE}/api/alerts?limit=10`)).json();
+for (const a of alerts.alerts) console.log(a.title, a.updated, a.link);
+
+const gw = await (await fetch(`${BASE}/api/groundwater?limit=5`)).json();
+console.log(gw.total, gw.fresh_1h, gw.latest_timestamp);</code></pre>
+    <h2>Rust</h2>
+    <pre><code>// std-only example; see examples/rust_client.rs in the repository.
+// With reqwest + serde_json in your own project:
+//   let v: serde_json::Value = reqwest::get(
+//       "http://127.0.0.1:8901/api/sources").await?.json().await?;
+//   println!("{}", v["sources"][0]["name_en"]);</code></pre>
+  </section>
+</main>
+<footer>
+  <div>創作者：HHHuang。授權：MIT。資料著作權歸原提供機關所有，本工具僅供查詢整合參考，防災決策請以主管機關最新公告為準並經專業判斷。</div>
+  <div>上游資料快取 10 分鐘；抓取失敗時回傳舊快取並標示過期。</div>
+</footer>
+
+<script>
+"use strict";
+// ---------- i18n: zh-TW <-> English, dictionary + MutationObserver ----------
+const I18N = {
+"台灣即時水情 API 整合 SDK":"Taiwan Realtime Water Data API Integration SDK",
+"統一整合免金鑰公開水情資料：水利署 IoW 河川水位、地下水位與閘門、NCDR 即時防災警戒、水利署開放資料水庫水情；中央氣象署 CWA 資料以使用者自填金鑰查詢，金鑰不落地、不寫入紀錄。":"One gateway for key-free public water data: WRA IoW river level, groundwater and water gates, NCDR realtime disaster alerts, and WRA open-data reservoir status. CWA data uses your own API key, forwarded per request and never stored or logged.",
+"資料來源狀態":"Data Source Status",
+"載入中…":"Loading…",
+"河川水位":"River Level",
+"地下水位":"Groundwater",
+"水庫水情":"Reservoir Status",
+"防災警戒":"Disaster Alerts",
+"CWA 自填金鑰":"CWA (Your Key)",
+"SDK 用法":"SDK Usage",
+"縣市":"County",
+"關鍵字":"Keyword",
+"查詢":"Search",
+"站名、鄉鎮或流域":"Station, town or basin",
+"站名或鄉鎮":"Station or town",
+"水庫名稱或代碼":"Reservoir name or code",
+"測站":"Station",
+"鄉鎮":"Town",
+"流域":"Basin",
+"最新測值":"Latest Measurement",
+"測值時間":"Measured At",
+"新鮮度":"Freshness",
+"水庫":"Reservoir",
+"蓄水率":"Storage %",
+"水位（公尺）":"Water Level (m)",
+"有效蓄水量（萬立方公尺）":"Effective Storage (10k m³)",
+"進流量（cms）":"Inflow (cms)",
+"總出流量（cms）":"Total Outflow (cms)",
+"觀測時間":"Observed At",
+"蓄水率由有效蓄水量除以總容量計算，依蓄水率低到高排序；部分水庫上游未提供名稱或容量，該欄留空。":"Storage % is effective storage divided by total capacity, sorted lowest first. Some reservoirs have no upstream name or capacity and are left blank.",
+"類別":"Category",
+"全部類別":"All categories",
+"警戒":"Alert",
+"來源機關":"Agency",
+"更新時間":"Updated",
+"生效":"Effective",
+"失效":"Expires",
+"原文":"Source",
+"中央氣象署 CWA 開放資料需 API 金鑰（無金鑰實測回 401）。請填入您自己的金鑰：金鑰僅隨本次查詢轉送至 CWA，本服務不儲存、不寫入紀錄，重新整理頁面即消失。金鑰申請：":"CWA open data requires an API key (verified: HTTP 401 without one). Enter your own key: it is forwarded to CWA for this request only, never stored or logged by this service, and disappears on page reload. Apply for a key:",
+"CWA 氣象資料開放平臺":"CWA Open Data Platform",
+"CWA API 金鑰":"CWA API Key",
+"貼上您的 CWA API 金鑰":"Paste your CWA API key",
+"資料集":"Dataset",
+"自動雨量站-雨量觀測資料":"Automatic rain gauges",
+"自動氣象站-氣象觀測資料":"Automatic weather stations",
+"天氣特報":"Weather warnings",
+"天氣特報（細分）":"Weather warnings (detailed)",
+"筆數":"Limit",
+"本服務即 SDK 的本地閘道：啟動後以 REST API 取用統一格式資料。完整範例程式碼在 repo 的 examples 目錄。":"This service is the SDK's local gateway: once running, use the REST API for uniformly formatted data. Full example code lives in the repository examples directory.",
+"REST API 端點":"REST API Endpoints",
+"創作者：HHHuang。授權：MIT。資料著作權歸原提供機關所有，本工具僅供查詢整合參考，防災決策請以主管機關最新公告為準並經專業判斷。":"Creator: HHHuang. License: MIT. Data copyright belongs to the providing agencies; this tool is for query and integration reference only. Disaster decisions must follow the latest official announcements and professional judgment.",
+"上游資料快取 10 分鐘；抓取失敗時回傳舊快取並標示過期。":"Upstream data is cached for 10 minutes; on fetch failure the stale cache is returned and marked.",
+"全部縣市":"All counties",
+"免金鑰":"No key",
+"需自填金鑰":"Your key required",
+"正常":"OK",
+"異常":"Error",
+"需金鑰":"Key required",
+"筆數／站數":"Records / stations",
+"最新資料時間":"Latest data time",
+"快取":"Cache",
+"秒":"s",
+"過期快取":"Stale cache",
+"上游":"Upstream",
+"共":"Total",
+"站，1 小時內有測值":"stations, fresh within 1h:",
+"站，最新測值":"stations, latest measurement",
+"顯示前":"showing first",
+"座水庫，最新觀測":"reservoirs, latest observation",
+"則警戒，feed 更新":"alerts, feed updated",
+"1 小時內":"Within 1h",
+"較舊":"Older",
+"無測值":"No data",
+"開啟原文":"Open source",
+"水位":"Water level",
+"地下水位測值":"Groundwater level",
+"閘門開度":"Gate opening",
+"閘門絕對開度":"Gate absolute opening",
+"閥門絕對開度":"Valve absolute opening",
+"水位(old)":"Water level (old)",
+"水位-舊":"Water level (old)",
+"水位(檢核後)":"Water level (verified)",
+"閘門內水位":"Gate inner level",
+"閘門外水位":"Gate outer level",
+"流量":"Flow",
+"水庫放流":"Reservoir discharge",
+"強風":"Strong wind",
+"低溫":"Low temperature",
+"降雨":"Rainfall",
+"道路封閉":"Road closure",
+"地震":"Earthquake",
+"雷雨":"Thunderstorm",
+"颱風":"Typhoon",
+"淹水":"Flooding",
+"土石流":"Debris flow",
+"請先填入 CWA API 金鑰":"Please enter your CWA API key first",
+"查詢中…":"Querying…",
+"CWA 回傳成功":"CWA responded successfully",
+"查詢失敗":"Query failed",
+"載入失敗":"Failed to load"
+};
+let lang = localStorage.getItem("taiwan-water-data-lang") || "zh";
+function t(zh){ return lang === "en" && I18N[zh] ? I18N[zh] : zh; }
+const origText = new WeakMap();
+function translateNode(root){
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes){
+    if (n.parentElement && n.parentElement.closest("pre,code")) continue;
+    if (!origText.has(n)) origText.set(n, n.nodeValue);
+    const orig = origText.get(n);
+    const trimmed = orig.trim();
+    if (lang === "en" && I18N[trimmed]) n.nodeValue = orig.replace(trimmed, I18N[trimmed]);
+    else n.nodeValue = orig;
+  }
+  root.querySelectorAll && root.querySelectorAll("[placeholder]").forEach(el=>{
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder");
+    const o = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "en" && I18N[o] ? I18N[o] : o);
+  });
+  document.title = t("台灣即時水情 API 整合 SDK");
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.getElementById("langBtn").textContent = lang === "en" ? "繁中" : "EN";
+}
+let translating = false;
+const observer = new MutationObserver(muts=>{
+  if (translating || lang !== "en") return;
+  translating = true;
+  for (const m of muts) for (const n of m.addedNodes)
+    if (n.nodeType === 1) translateNode(n);
+  translating = false;
+});
+function applyLang(){
+  localStorage.setItem("taiwan-water-data-lang", lang);
+  translating = true; translateNode(document.body); translating = false;
+}
+document.getElementById("langBtn").addEventListener("click", ()=>{
+  lang = lang === "en" ? "zh" : "en";
+  applyLang();
+  renderAll(); // re-render dynamic summaries in the new language
+});
+observer.observe(document.body, {childList:true, subtree:true});
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function getJSON(path){
+  const r = await fetch(path);
+  const v = await r.json();
+  if (!r.ok) throw new Error(v.error || ("HTTP " + r.status));
+  return v;
+}
+function measText(st){
+  if (!st.measurements || !st.measurements.length) return t("無測值");
+  return st.measurements.map(m=>{
+    let name = m.name === "地下水位" ? t("地下水位測值") : t(m.name || "");
+    if (lang === "en"){
+      // upstream measurement-name patterns (station proper names stay original)
+      name = name.replace(/^(\d+)小時預測水位$/, "$1h forecast level")
+                 .replace(/水位計空高$/, " gauge clearance")
+                 .replace(/水位\(原始\)$/, " level (raw)");
+    }
+    const val = (m.value === null || m.value === undefined) ? "—" : m.value;
+    return `${esc(name)} ${esc(val)} ${esc(m.unit || "")}`;
+  }).join("; ");
+}
+function freshCell(st){
+  if (!st.latest_timestamp) return `<span class="stale">${esc(t("無測值"))}</span>`;
+  return st.fresh_1h ? `<span class="fresh">${esc(t("1 小時內"))}</span>` : `<span class="stale">${esc(t("較舊"))}</span>`;
+}
+
+// ---------- sources ----------
+let sourcesData = null;
+async function loadSources(){
+  try{
+    sourcesData = await getJSON("/api/sources");
+    $("sourceCards").innerHTML = sourcesData.sources.map(s=>{
+      const badge = s.status === "ok" ? `<span class="badge ok">${esc(t("正常"))}</span>`
+        : s.status === "requires-key" ? `<span class="badge key">${esc(t("需金鑰"))}</span>`
+        : `<span class="badge err">${esc(t("異常"))}</span>`;
+      const auth = s.auth === "none" ? t("免金鑰") : t("需自填金鑰");
+      const name = lang === "en" ? s.name_en : s.name_zh;
+      return `<div class="card"><div class="name">${esc(name)} ${badge}</div>
+        <div class="meta">${esc(auth)} · ${esc(s.api)}<br>
+        ${esc(t("筆數／站數"))}: ${esc(s.count)}<br>
+        ${esc(t("最新資料時間"))}: ${esc(s.latest_timestamp || "—")}<br>
+        ${esc(t("快取"))}: ${esc(s.cache_age_secs)}${esc(t("秒"))}${s.stale ? " · " + esc(t("過期快取")) : ""}<br>
+        ${esc(t("上游"))}: ${esc(s.upstream_url)}</div></div>`;
+    }).join("");
+  }catch(e){
+    $("sourceCards").innerHTML = `<div class="card"><span class="note">${esc(t("載入失敗"))}: ${esc(e.message)}</span></div>`;
+  }
+}
+
+// ---------- stations ----------
+// Exact upstream CountyName values (verified live; counties without stations omitted)
+const COUNTIES = ["","臺灣省基隆市","臺北市","新北市","桃園市","臺灣省新竹市","臺灣省新竹縣","臺灣省苗栗縣","臺中市","臺灣省彰化縣","臺灣省南投縣","臺灣省雲林縣","臺灣省嘉義市","臺灣省嘉義縣","臺南市","高雄市","臺灣省屏東縣","臺灣省宜蘭縣","臺灣省花蓮縣","臺灣省臺東縣","臺灣省澎湖縣","福建省金門縣"];
+function fillCounties(sel){
+  sel.innerHTML = COUNTIES.map(c=>`<option value="${esc(c)}">${esc(c || t("全部縣市"))}</option>`).join("");
+}
+let riverData = null, gwData = null, resData = null, alertData = null;
+
+async function loadRiver(){
+  const county = $("riverCounty").value, q = $("riverQ").value.trim();
+  riverData = await getJSON(`/api/river-level?county=${encodeURIComponent(county)}&q=${encodeURIComponent(q)}&limit=200`);
+  renderRiver();
+}
+function renderRiver(){
+  if (!riverData) return;
+  const d = riverData;
+  $("riverSummary").textContent = `${t("共")} ${d.total} ${t("站，1 小時內有測值")} ${d.fresh_1h} ${t("站，最新測值")} ${d.latest_timestamp || "—"}（${t("顯示前")} ${d.returned}）${d.stale ? " · " + t("過期快取") : ""}`;
+  $("riverBody").innerHTML = d.stations.map(s=>`<tr>
+    <td>${esc(s.name)}</td><td>${esc(s.county)}</td><td>${esc(s.town)}</td><td>${esc(s.basin || "—")}</td>
+    <td>${measText(s)}</td><td>${esc(s.latest_timestamp || "—")}</td><td>${freshCell(s)}</td></tr>`).join("");
+}
+async function loadGw(){
+  const county = $("gwCounty").value, q = $("gwQ").value.trim();
+  gwData = await getJSON(`/api/groundwater?county=${encodeURIComponent(county)}&q=${encodeURIComponent(q)}&limit=200`);
+  renderGw();
+}
+function renderGw(){
+  if (!gwData) return;
+  const d = gwData;
+  $("gwSummary").textContent = `${t("共")} ${d.total} ${t("站，1 小時內有測值")} ${d.fresh_1h} ${t("站，最新測值")} ${d.latest_timestamp || "—"}（${t("顯示前")} ${d.returned}）${d.stale ? " · " + t("過期快取") : ""}`;
+  $("gwBody").innerHTML = d.stations.map(s=>`<tr>
+    <td>${esc(s.name)}</td><td>${esc(s.county)}</td><td>${esc(s.town)}</td>
+    <td>${measText(s)}</td><td>${esc(s.latest_timestamp || "—")}</td><td>${freshCell(s)}</td></tr>`).join("");
+}
+
+// ---------- reservoir ----------
+async function loadRes(){
+  const q = $("resQ").value.trim();
+  resData = await getJSON(`/api/reservoir?q=${encodeURIComponent(q)}&limit=100`);
+  renderRes();
+}
+function renderRes(){
+  if (!resData) return;
+  const d = resData;
+  $("resSummary").textContent = `${t("共")} ${d.total} ${t("座水庫，最新觀測")} ${d.latest_observation_time || "—"}${d.stale ? " · " + t("過期快取") : ""}`;
+  $("resBody").innerHTML = d.reservoirs.map(r=>{
+    const pct = r.storage_pct;
+    const bar = pct === null || pct === undefined ? "—"
+      : `<div class="bar${pct < 30 ? " low" : ""}"><i style="width:${Math.min(100, Math.max(0, pct))}%"></i></div>`;
+    return `<tr><td>${esc(r.name || r.reservoir_id)}</td>
+      <td>${pct === null || pct === undefined ? "—" : esc(pct) + "%"}</td><td>${bar}</td>
+      <td>${esc(r.water_level_m ?? "—")}</td><td>${esc(r.effective_storage_10k_m3 ?? "—")}</td>
+      <td>${esc(r.inflow_cms ?? "—")}</td><td>${esc(r.total_outflow_cms ?? "—")}</td>
+      <td>${esc(r.observation_time || "—")}</td></tr>`;
+  }).join("");
+}
+
+// ---------- alerts ----------
+async function loadAlerts(){
+  const cat = $("alertCat").value;
+  alertData = await getJSON(`/api/alerts?category=${encodeURIComponent(cat)}&limit=100`);
+  // populate category filter once from full list
+  const sel = $("alertCat");
+  if (sel.options.length <= 1 && !cat){
+    const cats = [...new Set(alertData.alerts.map(a=>a.title))];
+    sel.innerHTML = `<option value="">${esc(t("全部類別"))}</option>` +
+      cats.map(c=>`<option value="${esc(c)}">${esc(t(c))}</option>`).join("");
+  }
+  renderAlerts();
+}
+function renderAlerts(){
+  if (!alertData) return;
+  const d = alertData;
+  $("alertSummary").textContent = `${t("共")} ${d.total} ${t("則警戒，feed 更新")} ${d.feed_updated || "—"}（${t("顯示前")} ${d.returned}）${d.stale ? " · " + t("過期快取") : ""}`;
+  const ampm = s => lang === "en" ? String(s || "—").replace("上午", "AM").replace("下午", "PM") : (s || "—");
+  $("alertBody").innerHTML = d.alerts.map(a=>`<tr>
+    <td>${esc(t(a.title))}</td><td>${esc(a.agency)}</td><td>${esc(a.updated || "—")}</td>
+    <td>${esc(ampm(a.effective))}</td><td>${esc(ampm(a.expires))}</td>
+    <td>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(t("開啟原文"))}</a>` : "—"}</td></tr>`).join("");
+}
+
+// ---------- CWA ----------
+async function loadCwa(){
+  const key = $("cwaKey").value.trim();
+  if (!key){ $("cwaSummary").textContent = t("請先填入 CWA API 金鑰"); return; }
+  $("cwaSummary").textContent = t("查詢中…");
+  try{
+    const r = await fetch("/api/cwa", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({authorization:key, dataset:$("cwaDataset").value, limit:Number($("cwaLimit").value || 5)})});
+    const v = await r.json();
+    if (!r.ok) throw new Error(v.error || ("HTTP " + r.status));
+    $("cwaSummary").textContent = `${t("CWA 回傳成功")} (${esc(v.dataset)}, success=${esc(v.success)})`;
+    const out = $("cwaOut");
+    out.classList.remove("hidden");
+    out.querySelector("code").textContent = JSON.stringify(v.data, null, 2).slice(0, 8000);
+  }catch(e){
+    $("cwaSummary").textContent = `${t("查詢失敗")}: ${e.message}`;
+  }
+}
+
+// ---------- tabs & init ----------
+function renderAll(){
+  fillCounties($("riverCounty")); fillCounties($("gwCounty"));
+  if (sourcesData) loadSources();
+  renderRiver(); renderGw(); renderRes(); renderAlerts();
+  const sel = $("alertCat");
+  if (sel.options.length > 1){
+    const cur = sel.value;
+    [...sel.options].forEach(o=>{ o.textContent = o.value ? t(o.value) : t("全部類別"); });
+    sel.value = cur;
+  }
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    ["river","groundwater","reservoir","alerts","cwa","sdk"].forEach(k=>{
+      $("panel-" + k).classList.toggle("hidden", k !== btn.dataset.tab);
+    });
+  });
+});
+$("riverLoad").addEventListener("click", ()=>loadRiver().catch(e=>{ $("riverSummary").textContent = t("查詢失敗") + ": " + e.message; }));
+$("gwLoad").addEventListener("click", ()=>loadGw().catch(e=>{ $("gwSummary").textContent = t("查詢失敗") + ": " + e.message; }));
+$("resLoad").addEventListener("click", ()=>loadRes().catch(e=>{ $("resSummary").textContent = t("查詢失敗") + ": " + e.message; }));
+$("alertLoad").addEventListener("click", ()=>loadAlerts().catch(e=>{ $("alertSummary").textContent = t("查詢失敗") + ": " + e.message; }));
+$("cwaLoad").addEventListener("click", loadCwa);
+
+fillCounties($("riverCounty")); fillCounties($("gwCounty"));
+applyLang();
+loadSources();
+loadRiver().catch(e=>{ $("riverSummary").textContent = t("查詢失敗") + ": " + e.message; });
+loadGw().catch(()=>{});
+loadRes().catch(()=>{});
+loadAlerts().catch(()=>{});
+</script>
+</body>
+</html>
