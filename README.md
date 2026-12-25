@@ -72,6 +72,10 @@ for row in data["reservoirs"][:5]:
     print(row["name"], row["storage_pct"], "%")
 ```
 
+## Telegram Bot 範例
+
+[`telegram/`](telegram/) 提供 Python 標準函式庫 Bot 範例：以 `/river`、`/reservoir`、`/alerts` 等指令查詢本機 API，並可 `/subscribe` 訂閱新 NCDR 警戒與水庫低蓄水推播（或以 `--push-once` 搭配 cron）。Bot token 只放環境變數 `TELEGRAM_BOT_TOKEN`、不入 repo；只有 `TELEGRAM_ALLOWED_CHAT_IDS` 白名單內的 chat 能查詢與訂閱。設定、指令清單與離線 mock/dry-run 測試見 [telegram/README.md](telegram/README.md)。
+
 ## 建置與執行
 
 需求：Rust toolchain、系統 `curl`（上游抓取以 curl 子程序進行，免額外 HTTP 相依）。
@@ -183,6 +187,10 @@ with urllib.request.urlopen("http://127.0.0.1:8901/api/reservoir", timeout=30) a
 for row in data["reservoirs"][:5]:
     print(row["name"], row["storage_pct"], "%")
 ```
+
+## Telegram bot example
+
+[`telegram/`](telegram/) contains a Python standard-library bot example: query the local API with `/river`, `/reservoir`, `/alerts` and similar commands, and `/subscribe` to pushes for new NCDR alerts and low-storage reservoirs (or run `--push-once` from cron). The bot token lives only in the `TELEGRAM_BOT_TOKEN` environment variable, never in the repo; only chats in the `TELEGRAM_ALLOWED_CHAT_IDS` allowlist may query or subscribe. See [telegram/README.md](telegram/README.md) for setup, the command list, and offline mock/dry-run tests.
 
 ## Build and run
 
