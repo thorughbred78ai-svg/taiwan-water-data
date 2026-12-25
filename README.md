@@ -227,3 +227,10 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - The NCDR feed provides alert summaries and CAP source links; open the source for full content
 - A CWA key must be obtained by the user; this service only forwards queries and never custodies keys
 - Data copyright belongs to the providing agencies. This tool is for query and integration reference only; disaster decisions must follow the latest official announcements and professional judgment
+
+<!-- related-projects -->
+## 相關專案 / Related projects
+
+- 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
+- 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
+- 創作者 / Creator: HHHuang（MIT License）
