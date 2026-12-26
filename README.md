@@ -1,3 +1,19 @@
+# Taiwan Water Data SDK — Realtime water APIs, unified
+
+> **Pain point:** Every Taiwan water API has its own shape. This SDK unifies WRA IoW river/groundwater levels, NCDR alerts and reservoir status.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-data && cd taiwan-water-data && cargo run --release → http://127.0.0.1:8901`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣即時水情 API 整合 SDK（taiwan-water-data）
 
 [繁體中文](#繁體中文) | [English](#english)
