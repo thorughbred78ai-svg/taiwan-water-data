@@ -33,7 +33,7 @@
 
 ```bash
 curl http://127.0.0.1:8901/api/health
-curl -G http://127.0.0.1:8901/api/river-level --data-urlencode 'county=桃園市' -d 'limit=20'
+curl -G http://127.0.0.1:8901/api/river-level --data-urlencode 'county=<縣市名稱>' -d 'limit=20'
 curl 'http://127.0.0.1:8901/api/reservoir?limit=10'
 # CWA金鑰只放環境變數、勿寫入檔案/repo：
 export CWA_AUTHORIZATION='<your-cwa-key>'

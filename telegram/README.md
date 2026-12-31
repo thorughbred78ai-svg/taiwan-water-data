@@ -31,7 +31,7 @@
 | `/start`、`/help` | 說明（未授權時 `/start` 回覆自己的 chat id） | — |
 | `/health` | 服務健康檢查 | `GET /api/health` |
 | `/sources` | 資料來源狀態 | `GET /api/sources` |
-| `/river [縣市\|關鍵字]` | 河川/區排水位，如 `/river 桃園市` | `GET /api/river-level` |
+| `/river [縣市\|關鍵字]` | 河川/區排水位，如 `/river <縣市名稱>` | `GET /api/river-level` |
 | `/groundwater [縣市\|關鍵字]` | 地下水位 | `GET /api/groundwater` |
 | `/watergate [縣市\|關鍵字]` | 閘門 | `GET /api/watergate` |
 | `/reservoir [關鍵字]` | 水庫水情（蓄水率低到高），如 `/reservoir 石門` | `GET /api/reservoir` |
@@ -140,7 +140,7 @@ needs to be opened.
 | `/start`, `/help` | Help (unauthorized `/start` echoes your chat id) | — |
 | `/health` | Service health | `GET /api/health` |
 | `/sources` | Data source status | `GET /api/sources` |
-| `/river [county\|keyword]` | River/drainage level, e.g. `/river 桃園市` | `GET /api/river-level` |
+| `/river [county\|keyword]` | River/drainage level, e.g. `/river <county>` | `GET /api/river-level` |
 | `/groundwater [county\|keyword]` | Groundwater level | `GET /api/groundwater` |
 | `/watergate [county\|keyword]` | Water gates | `GET /api/watergate` |
 | `/reservoir [keyword]` | Reservoir status, lowest storage first | `GET /api/reservoir` |

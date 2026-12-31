@@ -64,7 +64,7 @@ Rust axum 單一服務，統一整合台灣免金鑰公開即時水情資料，�
 ```text
 GET  /api/health
 GET  /api/sources                                   # 來源狀態
-GET  /api/river-level?county=桃園市&q=&limit=200    # 河川/區排水位站
+GET  /api/river-level?county=<縣市名稱>&q=&limit=200    # 河川/區排水位站
 GET  /api/groundwater?county=&q=&limit=200          # 地下水位站
 GET  /api/watergate?county=&q=&limit=200            # 閘門站
 GET  /api/alerts?category=水庫放流&limit=100        # NCDR 警戒
