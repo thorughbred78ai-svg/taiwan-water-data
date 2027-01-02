@@ -23,7 +23,7 @@
 
 ## 繁體中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-data)](https://github.com/thorughbred78ai-svg/taiwan-water-data/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-data)](https://github.com/thorughbred78ai-svg/taiwan-water-data/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![主畫面截圖 Screenshot](docs/screenshot.png)
 
@@ -139,13 +139,13 @@ curl http://127.0.0.1:8901/                   # 首次連線喚醒
 
 ## English
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-data)](https://github.com/thorughbred78ai-svg/taiwan-water-data/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-data)](https://github.com/thorughbred78ai-svg/taiwan-water-data/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![Screenshot](docs/screenshot.png)
 
 **Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-data.git && cd taiwan-water-data && cargo run --release`, then open <http://127.0.0.1:8901>. A prebuilt Linux x86_64 binary is on [Releases](https://github.com/thorughbred78ai-svg/taiwan-water-data/releases).
 
-Creator: HHHuang. License: MIT (see LICENSE).
+Creator: HHHuang. License: MIT OR Apache-2.0 (see LICENSE).
 
 A single Rust axum service that unifies Taiwan's key-free public realtime water data behind one REST API and dashboard. CWA (Central Weather Administration) data, which requires a key, is queried with your own key, forwarded per request and never stored or logged.
 
